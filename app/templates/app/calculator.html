@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fun Django Calculator</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'app/style.css' %}">
+</head>
+<body>
+
+<div class="calculator">
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="expression" id="display"
+               value="{{ result|default:expression }}"
+               autofocus autocomplete="off" />
+
+        <div class="buttons">
+            <button type="button" onclick="press('7')">7</button>
+            <button type="button" onclick="press('8')">8</button>
+            <button type="button" onclick="press('9')">9</button>
+            <button type="button" onclick="press('/')">÷</button>
+
+            <button type="button" onclick="press('4')">4</button>
+            <button type="button" onclick="press('5')">5</button>
+            <button type="button" onclick="press('6')">6</button>
+            <button type="button" onclick="press('*')">×</button>
+
+            <button type="button" onclick="press('1')">1</button>
+            <button type="button" onclick="press('2')">2</button>
+            <button type="button" onclick="press('3')">3</button>
+            <button type="button" onclick="press('-')">−</button>
+
+            <button type="button" onclick="press('0')">0</button>
+            <button type="button" onclick="press('.')">.</button>
+            <button type="submit" class="equal">=</button>
+            <button type="button" onclick="press('+')">+</button>
+
+            <button type="button" class="clear" onclick="clearDisplay()">C</button>
+        </div>
+    </form>
+
+    <h3 class="history-title">🕒 Calculation History</h3>
+
+    <div class="history-box">
+        {% for h in history %}
+            <div class="history-item" onclick="reuse('{{ h.expression }}')">
+                <span class="exp">{{ h.expression }}</span>
+                <span class="res">= {{ h.result }}</span>
+            </div>
+        {% empty %}
+            <div class="empty-history">No calculations yet 🤓</div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function press(val) {
+    document.getElementById("display").value += val;
+}
+
+function clearDisplay() {
+    document.getElementById("display").value = "";
+}
+
+// Keyboard support
+document.addEventListener("keydown", function(e) {
+    const allowed = "0123456789+-*/.";
+    if (allowed.includes(e.key)) {
+        press(e.key);
+    }
+    if (e.key === "Enter") {
+        document.querySelector("form").submit();
+    }
+    if (e.key === "Backspace") {
+        let d = document.getElementById("display");
+        d.value = d.value.slice(0, -1);
+    }
+    if (e.key === "Escape") {
+        clearDisplay();
+    }
+});
+
+// Reuse history expression on click
+function reuse(value) {
+    document.getElementById("display").value = value;
+    document.getElementById("display").focus();
+}
+</script>
+
+</body>
+</html>
